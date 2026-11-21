@@ -38,25 +38,25 @@ error_t HLED_enuInit(void)
     {
         const HLED_Cfg_t *Loc_pstrCfg=&HLED_CFG[Loc_u8Led];
 
-        if ((Loc_pstrCfg->port<PORTA) || (Loc_pstrCfg->port>=TOTAL_PORTS))
+        if((Loc_pstrCfg->port<PORTA) || (Loc_pstrCfg->port>=TOTAL_PORTS))
         {
             Loc_enuStatus=OUT_OF_RANGE;
         }
 
-        if (Loc_enuStatus==OK)
+        if(Loc_enuStatus==OK)
         {
-            if (Loc_u8ClockEnabled[Loc_pstrCfg->port]==0U)
+            if(Loc_u8ClockEnabled[Loc_pstrCfg->port]==0U)
             {
                 Loc_enuStatus=RCC_AHB1_Control(HLED_enuPortClock[Loc_pstrCfg->port],ON);
 
-                if (Loc_enuStatus==OK)
+                if(Loc_enuStatus==OK)
                 {
                     Loc_u8ClockEnabled[Loc_pstrCfg->port]=1U;
                 }
             }
         }
 
-        if (Loc_enuStatus==OK)
+        if(Loc_enuStatus==OK)
         {
             Loc_strPinCfg.port  =Loc_pstrCfg->port;
             Loc_strPinCfg.pin   =Loc_pstrCfg->pin;
@@ -68,7 +68,7 @@ error_t HLED_enuInit(void)
 
             Loc_enuStatus=GPIO_enumWritePin(Loc_pstrCfg->port,Loc_pstrCfg->pin,(Loc_pstrCfg->active == PIN_High) ? PIN_Low : PIN_High);
         }
-        if (Loc_enuStatus==OK)
+        if(Loc_enuStatus==OK)
         {
             Loc_enuStatus=GPIO_enuPinInit(&Loc_strPinCfg);
         }
@@ -83,7 +83,7 @@ error_t HLED_enuTurnOn(Led_t Cpy_enuLed)
 {
     error_t Loc_enuStatus=OK;
 
-    if ((Cpy_enuLed<LED0) || Cpy_enuLed>=HLED_TOTAL_LEDS)
+    if((Cpy_enuLed<LED0) || Cpy_enuLed>=HLED_TOTAL_LEDS)
     {
         Loc_enuStatus=OUT_OF_RANGE;
     }
@@ -101,7 +101,7 @@ error_t HLED_enuTurnOff(Led_t Cpy_enuLed)
 {
     error_t Loc_enuStatus=OK;
 
-    if ((Cpy_enuLed<LED0) || Cpy_enuLed>=HLED_TOTAL_LEDS)
+    if((Cpy_enuLed<LED0) || Cpy_enuLed>=HLED_TOTAL_LEDS)
     {
         Loc_enuStatus=OUT_OF_RANGE;
     }
@@ -118,7 +118,7 @@ error_t HLED_enuToggle(Led_t Cpy_enuLed)
 {
     error_t Loc_enuStatus=OK;
 
-    if ((Cpy_enuLed<LED0) || (Cpy_enuLed>=HLED_TOTAL_LEDS))
+    if((Cpy_enuLed<LED0) || (Cpy_enuLed>=HLED_TOTAL_LEDS))
     {
         Loc_enuStatus=OUT_OF_RANGE;
     }
