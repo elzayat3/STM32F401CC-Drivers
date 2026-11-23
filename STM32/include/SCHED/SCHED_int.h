@@ -25,6 +25,8 @@ void SCHED_Start(void);
 
 void SCHED_Handler(void);
 
+error_t SCHED_registerRunnable(TASK *task);
+
 
 
 

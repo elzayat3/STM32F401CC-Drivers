@@ -70,7 +70,7 @@ void SCHED_Start(void)
                     {
 
                         SCHED_Runnable[i]->TASK_PTR();
-                        SCHED_Runnable[i]->TASK_FirstDalay=SCHED_Runnable[i]->TASK_CyclicTime;
+                        SCHED_Runnable[i]->TASK_FirstDalay=SCHED_Runnable[i]->TASK_CyclicTime-1;
                     }
                     else
                     {
