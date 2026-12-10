@@ -575,7 +575,7 @@ error_t HLCD_AysncInit(void)
 error_t HLCD_Notify(PTF fun)
 {
     error_t Loc_enuStatus=OK;
-    if(fun != NULL)
+    if(fun!=NULL)
     {
         Notify=fun;
     }
@@ -594,7 +594,7 @@ error_t HLCD_Notify(PTF fun)
 
 void HLCD_Runnable(void)
 {
-    u8 Loc_u8AllDone=1U;
+    u8 Loc_u8AllDone=1;
 
     for(Lcd_t i=LCD1;i<TOTAL_LCD;i++)
     {
@@ -617,13 +617,14 @@ void HLCD_Runnable(void)
         }
     }
 
-    if((Loc_u8AllDone==1U) && (isbusy==busy))
+    if((Loc_u8AllDone==1) && (isbusy==busy))
     {
         isbusy=nobusy;
 
         if(Notify!=NULL)
         {
             Notify();
+            Loc_u8AllDone=0;
         }
     }
 }

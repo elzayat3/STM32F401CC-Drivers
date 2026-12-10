@@ -3,6 +3,9 @@
 
 #include "../../../lib/STD_TYPES.h"
 
+#include "UART_Private.h"
+
+#include "../GPIO/GPIO_Int.h"
 typedef enum
 {
     UART_1,
@@ -56,7 +59,6 @@ typedef enum
 
 
 
-
 typedef struct
 {
     u32 BaudRate;
@@ -68,7 +70,41 @@ typedef struct
 }Uart_Cfg_t;
 
 
+
+typedef enum
+{
+    UART_RX_INTERRUPT,
+    UART_TX_INTERRUPT,
+    UART_TC_INTERRUPT,
+    UART_TOTAL_INTERRUPTS
+
+}UART_Interrupt_t;
+
+typedef enum
+{
+    UART_INTERRUPT_DISABLE,
+    UART_INTERRUPT_ENABLE 
+
+}UART_Int_t; 
+
+
 error_t UART_Init(uart_t UartNum);
+
+error_t UART_SendByte(uart_t UartNum,u8 data);
+
+error_t UART_ReceiveByte(uart_t UartNum,u8*data);
+
+error_t UART_InterruptEnable(uart_t UartNum,UART_Interrupt_t interrupt);
+
+error_t UART_InterruptDisable(uart_t UartNum,UART_Interrupt_t interrupt);
+
+error_t UART_SetCallback(uart_t UartNum,UART_Interrupt_t interrupt,PTF callback);
+
+error_t isTXE(uart_t UartNum);
+
+error_t isRXNE(uart_t UartNum);
+
+error_t isTC(uart_t UartNum);
 
 
 #endif /* UART_INT */

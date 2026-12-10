@@ -1,9 +1,6 @@
 
-#include "../../../lib/STD_TYPES.h"
 
 #include "../../../include/MCAL/UART/UART_Int.h"
-
-#include "../../../include/MCAL/UART/UART_Private.h"
 
 
 

@@ -23,7 +23,7 @@ typedef enum
     HLCD_TX_EN_LOW,
     HLCD_TX_SECOND_NIBBLE,
     HLCD_TX_COMPLETE
-} HLCD_TxStep_t;
+}HLCD_TxStep_t;
 
 
 typedef enum
@@ -34,7 +34,7 @@ typedef enum
     custom_restore_ddram,
     custom_done
 
-} HLCD_CustomSeq_t;
+}HLCD_CustomSeq_t;
 
 
 #define MAX_DATA_PINS   8

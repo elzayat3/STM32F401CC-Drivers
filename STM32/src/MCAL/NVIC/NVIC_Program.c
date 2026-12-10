@@ -9,65 +9,64 @@ static error_t NVIC_ValidateIRQ(NVIC_IRQ_t IRQn)
 
     switch(IRQn)
     {
-        case IRQ_0:
-        case IRQ_1:
-        case IRQ_2:
-        case IRQ_3:
-        case IRQ_4:
-        case IRQ_5:
-        case IRQ_6:
-        case IRQ_7:
-        case IRQ_8:
-        case IRQ_9:
-        case IRQ_10:
-        case IRQ_11:
-        case IRQ_12:
-        case IRQ_13:
-        case IRQ_14:
-        case IRQ_15:
-        case IRQ_16:
-        case IRQ_17:
-        case IRQ_18:
-        case IRQ_23:
-        case IRQ_24:
-        case IRQ_25:
-        case IRQ_26:
-        case IRQ_27:
-        case IRQ_28:
-        case IRQ_29:
-        case IRQ_30:
-        case IRQ_31:
-        case IRQ_32:
-        case IRQ_33:
-        case IRQ_34:
-        case IRQ_35:
-        case IRQ_36:
-        case IRQ_37:
-        case IRQ_38:
-        case IRQ_40:
-        case IRQ_41:
-        case IRQ_42:
-        case IRQ_47:
-        case IRQ_49:
-        case IRQ_50:
-        case IRQ_51:
-        case IRQ_56:
-        case IRQ_57:
-        case IRQ_58:
-        case IRQ_59:
-        case IRQ_60:
-        case IRQ_67:
-        case IRQ_68:
-        case IRQ_69:
-        case IRQ_70:
-        case IRQ_71:
-        case IRQ_72:
-        case IRQ_73:
-        case IRQ_81:
-        case IRQ_84:
-            status = OK;
+        case IRQ_WWDG:
+        case IRQ_PVD:
+        case IRQ_TAMP_STAMP:
+        case IRQ_RTC_WKUP:
+        case IRQ_FLASH:
+        case IRQ_RCC:
+        case IRQ_EXTI0:
+        case IRQ_EXTI1:
+        case IRQ_EXTI2:
+        case IRQ_EXTI3:
+        case IRQ_EXTI4:
+        case IRQ_DMA1_STREAM0:
+        case IRQ_DMA1_STREAM1:
+        case IRQ_DMA1_STREAM2:
+        case IRQ_DMA1_STREAM3:
+        case IRQ_DMA1_STREAM4:
+        case IRQ_DMA1_STREAM5:
+        case IRQ_DMA1_STREAM6:
+        case IRQ_ADC:
+        case IRQ_EXTI9_5:
+        case IRQ_TIM1_BRK_TIM9:
+        case IRQ_TIM1_UP_TIM10:
+        case IRQ_TIM1_TRG_COM_TIM11:
+        case IRQ_TIM1_CC:
+        case IRQ_TIM2:
+        case IRQ_TIM3:
+        case IRQ_TIM4:
+        case IRQ_I2C1_EV:
+        case IRQ_I2C1_ER:
+        case IRQ_I2C2_EV:
+        case IRQ_I2C2_ER:
+        case IRQ_SPI1:
+        case IRQ_SPI2:
+        case IRQ_USART1:
+        case IRQ_USART2:
+        case IRQ_EXTI15_10:
+        case IRQ_RTC_ALARM:
+        case IRQ_OTG_FS_WKUP:
+        case IRQ_DMA1_STREAM7:
+        case IRQ_SDIO:
+        case IRQ_TIM5:
+        case IRQ_SPI3:
+        case IRQ_DMA2_STREAM0:
+        case IRQ_DMA2_STREAM1:
+        case IRQ_DMA2_STREAM2:
+        case IRQ_DMA2_STREAM3:
+        case IRQ_DMA2_STREAM4:
+        case IRQ_OTG_FS:
+        case IRQ_DMA2_STREAM5:
+        case IRQ_DMA2_STREAM6:
+        case IRQ_DMA2_STREAM7:
+        case IRQ_USART6:
+        case IRQ_I2C3_EV:
+        case IRQ_I2C3_ER:
+        case IRQ_FPU:
+        case IRQ_SPI4:
+            status=OK;
             break;
-
         default:
             status=OUT_OF_RANGE;
             break;
@@ -90,7 +89,7 @@ static void NVIC_GetPriorityBits(u32 *GroupBits, u32 *SubBits)
     *SubBits=NVIC_PRIORITY_BITS-*GroupBits;
 }
 
-error_t NVIC_EnableIRQ(NVIC_IRQ_t IRQn)
+error_t MNVIC_EnableIRQ(NVIC_IRQ_t IRQn)
 {
     error_t status=NVIC_ValidateIRQ(IRQn);
 
@@ -99,12 +98,12 @@ error_t NVIC_EnableIRQ(NVIC_IRQ_t IRQn)
         u32 reg=(u32)IRQn/NVIC_DIV;
         u32 bit=(u32)IRQn%NVIC_DIV;
 
-        NVIC->ISER[reg]=(1UL<<bit);
+        MNVIC->ISER[reg]=(1UL<<bit);
     }
     return status;
 }
 
-error_t NVIC_DisableIRQ(NVIC_IRQ_t IRQn)
+error_t MNVIC_DisableIRQ(NVIC_IRQ_t IRQn)
 {
     error_t status=NVIC_ValidateIRQ(IRQn);
 
@@ -113,13 +112,13 @@ error_t NVIC_DisableIRQ(NVIC_IRQ_t IRQn)
         u32 reg=(u32)IRQn/NVIC_DIV;
         u32 bit=(u32)IRQn%NVIC_DIV;
 
-        NVIC->ICER[reg]=(1UL<<bit);
+        MNVIC->ICER[reg]=(1UL<<bit);
     }
 
     return status;
 }
 
-error_t NVIC_SetPendingIRQ(NVIC_IRQ_t IRQn)
+error_t MNVIC_SetPendingIRQ(NVIC_IRQ_t IRQn)
 {
     error_t status=NVIC_ValidateIRQ(IRQn);
 
@@ -128,13 +127,13 @@ error_t NVIC_SetPendingIRQ(NVIC_IRQ_t IRQn)
         u32 reg=(u32)IRQn/NVIC_DIV;
         u32 bit=(u32)IRQn%NVIC_DIV;
 
-        NVIC->ISPR[reg]=(1UL<<bit);
+        MNVIC->ISPR[reg]=(1UL<<bit);
     }
 
     return status;
 }
 
-error_t NVIC_ClearPendingIRQ(NVIC_IRQ_t IRQn)
+error_t MNVIC_ClearPendingIRQ(NVIC_IRQ_t IRQn)
 {
     error_t status=NVIC_ValidateIRQ(IRQn);
 
@@ -143,13 +142,13 @@ error_t NVIC_ClearPendingIRQ(NVIC_IRQ_t IRQn)
         u32 reg=(u32)IRQn/NVIC_DIV;
         u32 bit=(u32)IRQn%NVIC_DIV;
 
-        NVIC->ICPR[reg]=(1UL<<bit);
+        MNVIC->ICPR[reg]=(1UL<<bit);
     }
 
     return status;
 }
 
-error_t NVIC_GetPendingIRQ(NVIC_IRQ_t IRQn, u8 *value)
+error_t MNVIC_GetPendingIRQ(NVIC_IRQ_t IRQn, u8 *value)
 {
     error_t status=OK;
 
@@ -167,13 +166,13 @@ error_t NVIC_GetPendingIRQ(NVIC_IRQ_t IRQn, u8 *value)
         u32 reg=(u32)IRQn/NVIC_DIV;
         u32 bit=(u32)IRQn%NVIC_DIV;
 
-        *value=(u8)((NVIC->ISPR[reg]>>bit)&1UL);
+        *value=(u8)((MNVIC->ISPR[reg]>>bit)&1UL);
     }
 
     return status;
 }
 
-error_t NVIC_SetPriority(NVIC_IRQ_t IRQn,u8 GroupPriority,u8 SubPriority)
+error_t MNVIC_SetPriority(NVIC_IRQ_t IRQn,u8 GroupPriority,u8 SubPriority)
 {
     error_t status=NVIC_ValidateIRQ(IRQn);
 
@@ -201,14 +200,14 @@ error_t NVIC_SetPriority(NVIC_IRQ_t IRQn,u8 GroupPriority,u8 SubPriority)
         {
             priority=((u32)GroupPriority<<SubBits)|SubPriority;
 
-            NVIC->IPR[(u32)IRQn]=(u8)(priority<<NVIC_PRIORITY_SHIFT);
+            MNVIC->IPR[(u32)IRQn]=(u8)(priority<<NVIC_PRIORITY_SHIFT);
         }
     }
 
     return status;
 }
 
-error_t NVIC_GetPriority(NVIC_IRQ_t IRQn,u8*GroupPriority,u8*SubPriority)
+error_t MNVIC_GetPriority(NVIC_IRQ_t IRQn,u8*GroupPriority,u8*SubPriority)
 {
     error_t status=OK;
 
@@ -229,7 +228,7 @@ error_t NVIC_GetPriority(NVIC_IRQ_t IRQn,u8*GroupPriority,u8*SubPriority)
         {
             NVIC_GetPriorityBits(&GroupBits, &SubBits);
 
-            priority=(NVIC->IPR[(u32)IRQn]>>NVIC_PRIORITY_SHIFT)&0x0FUL;
+            priority=(MNVIC->IPR[(u32)IRQn]>>NVIC_PRIORITY_SHIFT)&0x0FUL;
 
             SubMask=(1UL<<SubBits)-1UL;
 
@@ -242,7 +241,7 @@ error_t NVIC_GetPriority(NVIC_IRQ_t IRQn,u8*GroupPriority,u8*SubPriority)
     return status;
 }
 
-error_t NVIC_SetPriorityGrouping(NVIC_Group_t group)
+error_t MNVIC_SetPriorityGrouping(NVIC_Group_t group)
 {
     error_t status=OK;
 
@@ -264,13 +263,13 @@ error_t NVIC_SetPriorityGrouping(NVIC_Group_t group)
     return status;
 }
 
-error_t NVIC_TriggerSoftwareIRQ(NVIC_IRQ_t IRQn)
+error_t MNVIC_TriggerSoftwareIRQ(NVIC_IRQ_t IRQn)
 {
     error_t status=NVIC_ValidateIRQ(IRQn);
 
     if(status==OK)
     {
-        NVIC->STIR=((u32)IRQn&NVIC_STIR_INTID_MASK);
+        MNVIC->STIR=((u32)IRQn&NVIC_STIR_INTID_MASK);
     }
 
     return status;

@@ -123,6 +123,14 @@ typedef enum
     RCC_TIM11=18
 }APB2_t;
 
+typedef enum
+{
+    RCC_APB1_BUS,
+    RCC_APB2_BUS
+
+}RCC_APB_Bus_t;
+
+
 
 
 
@@ -153,6 +161,10 @@ u32 RCC_GetAHBClk_Freq(void);
 Clock_t RCC_GetsystemClk(void);
 
 error_t  RCC_GET_SYSCLKFreq(void);
+
+u32 RCC_GetAPBClk_Freq(RCC_APB_Bus_t Bus);
+
+
 
 
 

@@ -653,6 +653,39 @@ Clock_t RCC_GetsystemClk(void)
     return (Clock_t)GET_2BIT(RCC->CFGR, SWSBIT);
 }
 
+u32 RCC_GetAPBClk_Freq(RCC_APB_Bus_t Bus)
+{
+    u32 freq=0UL;
+
+    u32 prescaler=0UL;
+
+    switch(Bus)
+    {
+        case RCC_APB1_BUS:
+
+            prescaler=(RCC->CFGR>>APB1_PRE_BIT)&APB_PRE_MASK;
+            freq=AHB_Freq;
+            break;
+
+        case RCC_APB2_BUS:
+
+            prescaler=(RCC->CFGR>>APB2_PRE_BIT)&APB_PRE_MASK;
+            freq=AHB_Freq;
+            break;
+
+        default:
+            freq=0UL;
+            break;
+    }
+
+    if(prescaler>APB_NO_DIV_MAX)
+    {
+        freq=freq>>(prescaler-APB_DIV_OFFSET);
+    }
+    return freq;
+}
+
+
 
 
 

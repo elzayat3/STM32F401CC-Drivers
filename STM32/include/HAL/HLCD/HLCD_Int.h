@@ -53,7 +53,7 @@ typedef enum
 
 }Lcd_rows_t;
 
-typedef enum MyEnum
+typedef enum 
 {
     col0,
     col1,    

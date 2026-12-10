@@ -1,12 +1,6 @@
-
-
-#include "../../../Include/MCAL/GPIO/GPIO_Int.h"
-
-#include "../../../Include/HAL/HLCD/HLCD_Cfg.h"
-
-#include "../../../Include/HAL/HLCD/HLCD_Int.h"
-
-
+#include "../../../include/MCAL/GPIO/GPIO_Int.h"
+#include "../../../include/HAL/HLCD/HLCD_Cfg.h"
+#include "../../../include/HAL/HLCD/HLCD_Int.h"
 
 const LCD_Cfg_t LCD_Cfg[TOTAL_LCD]={
 

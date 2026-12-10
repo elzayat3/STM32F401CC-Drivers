@@ -1,189 +1,112 @@
-// #include "../lib/STD_TYPES.h"
+#include "../lib/STD_TYPES.h"
 
-// #include "../include/MCAL/RCC/RCC_Int.h"
+#include "../include/MCAL/RCC/RCC_Int.h"
 
-// #include "../include/MCAL/GPIO/GPIO_Int.h"
+#include "../include/MCAL/GPIO/GPIO_Int.h"
 
+#include "../include/MCAL/UART/UART_Int.h"
 
+#include "../include/SCHED/SCHED_int.h"
 
-
-// #include "../include/HAL/HLED/HLED_cfg.h"
-
-
-
-
-// const Pin_cfg_t cfga1={
-//     .port=PORTA,
-//     .pin=PIN1,
-//     .mode=OUTPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=NOPULL,
-// };
-
-// const Pin_cfg_t cfga2={
-//     .port=PORTA,
-//     .pin=PIN2,
-//     .mode=OUTPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=NOPULL,
-// };
-
-// const Pin_cfg_t cfga3={
-//     .port=PORTA,
-//     .pin=PIN3,
-//     .mode=OUTPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=NOPULL,
-// };
-
-// const Pin_cfg_t cfga4={
-//     .port=PORTA,
-//     .pin=PIN4,
-//     .mode=OUTPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=NOPULL,
-// };
-
-// const Pin_cfg_t cfga5={
-//     .port=PORTA,
-//     .pin=PIN5,
-//     .mode=OUTPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=NOPULL,
-// };
-// const Pin_cfg_t cfga6={
-//     .port=PORTA,
-//     .pin=PIN6,
-//     .mode=OUTPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=NOPULL,
-// };
-
-// const Pin_cfg_t cfga7={
-//     .port=PORTA,
-//     .pin=PIN7,
-//     .mode=OUTPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=NOPULL,
-// };
-
-// const Pin_cfg_t cfgb0={
-//     .port=PORTB,
-//     .pin=PIN0,
-//     .mode=INPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=PULLUP,
-// };
-
-// const Pin_cfg_t cfgb1={
-//     .port=PORTB,
-//     .pin=PIN1,
-//     .mode=INPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=PULLUP,
-// };
-
-// const Pin_cfg_t cfgb2={
-//     .port=PORTB,
-//     .pin=PIN3,
-//     .mode=INPUT,
-//     .out=Push_Pull,
-//     .speed=Low_Speed,
-//     .alt=AF0,
-//     .pull=PULLUP,
-// };
+#include "../include/MCAL/NVIC/NVIC_Int.h"
 
 
-// const Pin_cfg_t cfg[HLED_TOTAL_LEDS]={cfga1,cfga2,cfga3,cfga4,cfga5,cfga6,cfga6};
+const Pin_cfg_t pincfg={
+    .speed=Low_Speed,
+    .alt=AF7,
+    .port=PORTA,
+    .pin=PIN10,
+    .mode=Alternative_Func,
+    .pull=NOPULL,
+    .out=Push_Pull
+};
+
+const Pin_cfg_t pincfg2={
+    .speed=Low_Speed,
+    .alt=AF7,
+    .port=PORTA,
+    .pin=PIN9,
+    .mode=Alternative_Func,
+    .pull=NOPULL,
+    .out=Push_Pull
+};
+
+u8 data='A';
+
+
+void run(void)
+{
+    UART_SendByte(UART_1, 'A');
+}
+
+
+void fun2(void)
+{
+    UART_ReceiveByte(UART_1,&data);
+}
 
 
 
-int main()
+TASK task={
+    .TASK_PTR=run,
+    .TASK_CyclicTime=1000,
+    .TASK_FirstDalay=0
+};
+
+
+
+int main(void)
 {
 
-    // volatile u8 led0;
-    // volatile u8 led1;
-    // volatile u8 led2;
-    // volatile u8 led3;
-    // volatile u8 led4;
-    // volatile u8 led5;
-    // volatile u8 led6;
-    // volatile u8 led7;
-    
+    volatile u32 x=0;
+    if(RCC_AHB1_Control(RCC_GPIOA,ON)==OK)
+        {
+            x++;
+        }
 
-    // if(RCC_AHB1_Control(RCC_GPIOA, ON)==OK)
-    // {
+        if(RCC_APB2_Control(RCC_USART1,ON )==OK)
+        {
+            x++;
+        }
 
-    // }
+        if(GPIO_enuPinInit(&pincfg)==OK)
+        {
+            x++;
+        }
 
-    // if(RCC_AHB1_Control(RCC_GPIOB, ON)==OK)
-    // {
-      
-    // }
-    // if(GPIO_enuPinInit(&cfga1)==OK)
-    // {
-    
-    // }
-    // if(GPIO_enuPinInit(&cfga2)==OK)
-    // {
-        
-    // }
-    // if(GPIO_enuPinInit(&cfga3)==OK)
-    // {
-        
-    // }
-    // if(GPIO_enuPinInit(&cfga4)==OK)
-    // {
-        
-    // }
-    // if(GPIO_enuPinInit(&cfga5)==OK)
-    // {
-        
-    // }
-    // if(GPIO_enuPinInit(&cfga6)==OK)
-    // {
-        
-    // }
-    // if(GPIO_enuPinInit(&cfga7)==OK)
-    // {
-        
-    // }
-    // if(GPIO_enuPinInit(&cfgb0)==OK)
-    // {
-        
-    // }
-    // if(GPIO_enuPinInit(&cfgb1)==OK)
-    // {
-        
-    // }
-    // if(GPIO_enuPinInit(&cfgb2)==OK)
-    // {
-        
-    // }
+        if(GPIO_enuPinInit(&pincfg2)==OK)
+        {
+            x++;
+        }
 
-    while(1)
-    {
+        if(UART_Init(UART_1)==OK)
+        {
+            x++;
+        }
+        if(UART_SetCallback(UART_1,UART_RX_INTERRUPT,fun2)==OK)
+        {
+            x++;
+        }
+        if(UART_InterruptEnable(UART_1,UART_RX_INTERRUPT)==OK)
+        {
+            x++;
+        }
+        MNVIC_TriggerSoftwareIRQ(IRQ_USART1);
+        
 
-    }
+        if(SCHED_Init()==OK)
+        {
+            x++;
+
+        }
+        if(SCHED_registerRunnable(&task)==OK)
+        {
+            x++;
+        }
+
+        SCHED_Start();
 
 
 
 }
+

@@ -22,7 +22,7 @@ typedef struct
     u32 STIR;
 } NVIC_t;
 
-#define NVIC                    ((volatile NVIC_t *)NVIC_BASE_ADDRESS)
+#define MNVIC                    ((volatile NVIC_t *)NVIC_BASE_ADDRESS)
 #define NVIC_DIV                (32U)
 
 

@@ -56,8 +56,34 @@ typedef struct
 
 #define STOPBITS_SHIFT   12
 
+#define UART_SCALE              100000
+
+#define UART_OVERSAMPLE_BASE    8
+
+#define UART_OVERSAMPLE_FACTOR  2
+
+#define UART_ROUNDING_DIV       2
+
+#define UART_MANTISSA_MAX       0xFFF
+
+#define UART_MANTISSA_SHIFT     4
+
+
+#define UART_TX_BUFFER_SIZE     64
+
+#define UART_RX_BUFFER_SIZE     64
+
+#define UART_DATA_MASK          0xFF
+#define UART_RX_ERROR_MASK      0x0F
+
+#define TC   6
+
+#define ORE  3
+
 #define TXE  7
+
 #define RXNE 5
+
 
 
 #endif /* UART_PRIVATE */

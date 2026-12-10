@@ -1,10 +1,10 @@
 
 
-#include "../../../Include/MCAL/GPIO/GPIO_Int.h"
+#include "../../../include/MCAL/GPIO/GPIO_Int.h"
 
-#include "../../../Include/HAL/HLED/HLED_Int.h"
+#include "../../../include/HAL/HLED/HLED_Int.h"
 
-#include "../../../Include/HAL/HLED/HLED_Cfg.h"
+#include "../../../include/HAL/HLED/HLED_Cfg.h"
 
 
 

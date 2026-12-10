@@ -143,6 +143,12 @@ typedef struct
 #define APB2_CHECK       0x00077931
 
 
+#define APB_NO_DIV_MAX       3
+
+
+#define APB_DIV_OFFSET       3
+
+
 
 
 

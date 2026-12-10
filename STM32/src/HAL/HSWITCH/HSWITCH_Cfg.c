@@ -1,11 +1,11 @@
 
 
-#include "../../../Include/MCAL/GPIO/GPIO_Int.h"
+#include "../../../include/MCAL/GPIO/GPIO_Int.h"
 
 
-#include "../../../Include/HAL/HSWITCH/HSWITCH_Cfg.h"
+#include "../../../include/HAL/HSWITCH/HSWITCH_Cfg.h"
 
-#include "../../../Include/HAL/HSWITCH/HSWITCH_Int.h"
+#include "../../../include/HAL/HSWITCH/HSWITCH_Int.h"
 
 
 switch_cfg_t SWITCH_CFG[TOTAL_SWITCHS]={

@@ -4,9 +4,9 @@
 
 #include "../../../include/MCAL/RCC/RCC_Int.h"
 
-#include "../../../Include/HAL/HSWITCH/HSWITCH_Cfg.h"
+#include "../../../include/HAL/HSWITCH/HSWITCH_Cfg.h"
 
-#include "../../../Include/HAL/HSWITCH/HSWITCH_Int.h"
+#include "../../../include/HAL/HSWITCH/HSWITCH_Int.h"
 
 
 

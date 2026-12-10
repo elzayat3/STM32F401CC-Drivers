@@ -4,11 +4,26 @@
 
 #include "../../../include/MCAL/UART/UART_Private.h"
 
+#include "../../../include/MCAL/RCC/RCC_Int.h"
+
+#include "../../../include/MCAL/NVIC/NVIC_Int.h"
+
 
 extern const Uart_Cfg_t Uart_cfg[TOTAL_UART];
 
-
 static volatile UART_t* UART[TOTAL_UART]={UART1,UART2,UART6};
+
+
+
+static const NVIC_IRQ_t UART_IRQ[TOTAL_UART]=
+{
+    [UART_1]=IRQ_USART1,
+    [UART_2]=IRQ_USART2,
+    [UART_6]=IRQ_USART6
+};
+
+
+static PTF UART_Callback[TOTAL_UART][UART_TOTAL_INTERRUPTS];
 
 static error_t UART_Oversmaple(uart_t UartNum)
 {
@@ -109,6 +124,132 @@ static error_t UART_Mode(uart_t UartNum)
 
 }
 
+static error_t UART_BuadRate(uart_t UartNum)
+{
+    error_t state=OK;
+
+    u32 PCLK=0UL;
+
+    u32 baudRate=0UL;
+
+    u32 over8=0UL;
+
+    u32 overSampling=0UL;
+
+    u32 mantissa=0UL;
+
+    u32 fraction=0UL;
+
+    u64 ScaledDIV=0ULL;
+
+    if((UartNum!=UART_1)&&(UartNum!=UART_2)&&(UartNum!=UART_6))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else
+    {
+
+        if(UartNum==UART_2)
+        {
+            PCLK=RCC_GetAPBClk_Freq(RCC_APB1_BUS);
+        }
+        else
+        {
+            PCLK=RCC_GetAPBClk_Freq(RCC_APB2_BUS);
+        }
+
+        baudRate=Uart_cfg[UartNum].BaudRate;
+
+        over8=(u32)UART[UartNum]->CR1.OVER8;
+    }
+
+
+    if(state==OK)
+    {
+        overSampling=UART_OVERSAMPLE_BASE*(UART_OVERSAMPLE_FACTOR-over8);
+
+        if((baudRate==0UL) ||(baudRate>(PCLK/overSampling)))
+        {
+            state=OUT_OF_RANGE;
+        }
+        else
+        {
+
+            ScaledDIV=((u64)PCLK*UART_SCALE)/((u64)overSampling*baudRate);
+
+            mantissa=(u32)(ScaledDIV/UART_SCALE);
+
+            fraction=(u32)(ScaledDIV%UART_SCALE);
+
+            fraction=((fraction*overSampling)+(UART_SCALE/UART_ROUNDING_DIV))/UART_SCALE;
+
+            if(fraction==overSampling)
+            {
+                mantissa++;
+
+                fraction=0UL;
+            }
+
+            if((mantissa==0UL)||(mantissa>UART_MANTISSA_MAX))
+            {
+                state=OUT_OF_RANGE;
+            }
+            else
+            {
+                UART[UartNum]->BRR=(mantissa<<UART_MANTISSA_SHIFT)|fraction;
+            }
+        }
+    }
+    return state;
+}
+
+static error_t UART_InterruptControl(uart_t UartNum,UART_Interrupt_t interrupt,UART_Int_t enable)
+{
+    error_t state=OK;
+
+    if((UartNum!=UART_1)&&(UartNum!=UART_2)&&(UartNum!=UART_6))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else if((interrupt!=UART_RX_INTERRUPT)&&(interrupt!=UART_TX_INTERRUPT)&&(interrupt!=UART_TC_INTERRUPT))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else if((enable!=UART_INTERRUPT_ENABLE)&&(enable!=UART_INTERRUPT_DISABLE))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else
+    {
+        if(enable==UART_INTERRUPT_ENABLE)
+        {
+            state=MNVIC_EnableIRQ(UART_IRQ[UartNum]);
+        }
+    }
+
+    if(state==OK)
+    {
+        switch(interrupt)
+        {
+            case UART_RX_INTERRUPT:
+                UART[UartNum]->CR1.RXNEIE=(u32)enable;
+                break;
+
+            case UART_TX_INTERRUPT:
+                UART[UartNum]->CR1.TXEIE=(u32)enable;
+                break;
+
+            case UART_TC_INTERRUPT:
+                UART[UartNum]->CR1.TCIE=(u32)enable;
+                break;
+
+            default:
+                state=OUT_OF_RANGE;
+                break;
+        }
+    }
+    return state;
+}
 
 
 error_t UART_Init(uart_t UartNum)
@@ -139,7 +280,194 @@ error_t UART_Init(uart_t UartNum)
     {
         state=UART_Mode(UartNum);
     }
+    if(state==OK)
+    {
+        state=UART_BuadRate(UartNum);
+    }
+    if(state==OK)
+    {
+        UART[UartNum]->CR1.UE=1;
+    }
+
+    return state;
+}
+
+error_t UART_SendByte(uart_t UartNum,u8 data)
+{
+    error_t state=OK;
+
+    if(isTXE(UartNum)==YES)
+    {
+        UART[UartNum]->DR=data;
+    }
+    else 
+    {
+        state=IN_PROGRESS;
+    
+    }
+    return state;
+}
+
+error_t UART_ReceiveByte(uart_t UartNum,u8*data)
+{
+    error_t state=OK;
+
+    if(data!=NULL)
+    {
+        if(isRXNE(UartNum)==YES)
+        {
+            *data=UART[UartNum]->DR;
+        }
+        else 
+        {
+            state=IN_PROGRESS;
+        
+        }  
+    }
+    else
+    {
+        state=NULL_PTR;
+    }
 
 
     return state;
 }
+
+
+error_t UART_InterruptEnable(uart_t UartNum,UART_Interrupt_t interrupt)
+{
+    error_t state=OK;
+
+    state=UART_InterruptControl(UartNum,interrupt,UART_INTERRUPT_ENABLE);
+
+    return state;
+}
+
+error_t UART_InterruptDisable(uart_t UartNum,UART_Interrupt_t interrupt)
+{
+    error_t state=OK;
+
+    state=UART_InterruptControl(UartNum,interrupt,UART_INTERRUPT_DISABLE);
+
+    return state;
+}
+
+error_t UART_SetCallback(uart_t UartNum,UART_Interrupt_t interrupt,PTF callback)
+{
+    error_t state=OK;
+
+    if((UartNum!=UART_1)&&(UartNum!=UART_2)&&(UartNum!=UART_6))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else if((interrupt!=UART_RX_INTERRUPT)&&(interrupt!=UART_TX_INTERRUPT)&&(interrupt!=UART_TC_INTERRUPT))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else if(callback==NULL)
+    {
+        state=NULL_PTR;
+    }
+    else
+    {
+        UART_Callback[UartNum][interrupt]=callback;
+    }
+    return state;
+}
+
+error_t isTXE(uart_t UartNum)
+{
+    error_t state=YES;
+
+    if(GET_BIT(UART[UartNum]->SR,TXE))
+    {
+        state=YES;
+    }
+    else
+    {
+        state=NO;
+    }
+
+    return state;
+}
+
+error_t isRXNE(uart_t UartNum)
+{
+    error_t state=YES;
+
+    if(GET_BIT(UART[UartNum]->SR,RXNE))
+    {
+        state=YES;
+    }
+    else
+    {
+        state=NO;
+    }
+    
+    return state;
+}
+
+error_t isTC(uart_t UartNum)
+{
+    error_t state=YES;
+
+    if(GET_BIT(UART[UartNum]->SR,TC))
+    {
+        state=YES;
+    }
+    else
+    {
+        state=NO;
+    }
+    
+    return state;
+}
+
+
+
+static void UART_InterruptHandler(uart_t UartNum)
+{
+    if((UART[UartNum]->CR1.RXNEIE==ACTIVE)&&(isRXNE(UartNum)==YES))
+    {
+        if(UART_Callback[UartNum][UART_RX_INTERRUPT]!=NULL)
+        {
+            UART_Callback[UartNum][UART_RX_INTERRUPT]();
+        }
+    }
+
+    if((UART[UartNum]->CR1.TXEIE==ACTIVE)&&(isTXE(UartNum)==YES))
+    {
+        if(UART_Callback[UartNum][UART_TX_INTERRUPT]!=NULL)
+        {
+            UART_Callback[UartNum][UART_TX_INTERRUPT]();
+        }
+    }
+
+    if((UART[UartNum]->CR1.TCIE==ACTIVE)&&(isTC(UartNum)==YES))
+    {
+        if(UART_Callback[UartNum][UART_TC_INTERRUPT]!=NULL)
+        {
+            UART_Callback[UartNum][UART_TC_INTERRUPT]();
+        }
+    }
+}
+
+
+void USART1_IRQHandler(void)
+{
+    UART_InterruptHandler(UART_1);
+}
+
+
+void USART2_IRQHandler(void)
+{
+    UART_InterruptHandler(UART_2);
+}
+
+
+void USART6_IRQHandler(void)
+{
+    UART_InterruptHandler(UART_6);
+}
+
+

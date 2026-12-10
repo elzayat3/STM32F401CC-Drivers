@@ -7,6 +7,7 @@ typedef signed long 	     s32;
 typedef unsigned char 		 u8;
 typedef unsigned short int   u16;
 typedef unsigned long int 	 u32;
+typedef unsigned long long int u64;
 
 
 #define NULL   ((void*)0)
@@ -40,7 +41,9 @@ typedef enum
 	IN_PROGRESS,
 	FULL,
 	EMPTY,
-	TIMEOUT
+	TIMEOUT,
+	YES,
+	NO
 }error_t;
 
 
