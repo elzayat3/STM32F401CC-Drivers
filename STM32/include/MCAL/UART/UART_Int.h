@@ -76,6 +76,7 @@ typedef enum
     UART_RX_INTERRUPT,
     UART_TX_INTERRUPT,
     UART_TC_INTERRUPT,
+    UART_BREAK_INTERRUPT,
     UART_TOTAL_INTERRUPTS
 
 }UART_Interrupt_t;
@@ -86,6 +87,21 @@ typedef enum
     UART_INTERRUPT_ENABLE 
 
 }UART_Int_t; 
+
+
+typedef enum
+{
+    UART_DMA_TX,
+    UART_DMA_RX
+
+}UART_DMA_Direction_t;
+
+typedef enum
+{
+    UART_DMA_DISABLE,
+    UART_DMA_ENABLE
+
+}UART_DMA_State_t;
 
 
 error_t UART_Init(uart_t UartNum);
@@ -105,6 +121,14 @@ error_t isTXE(uart_t UartNum);
 error_t isRXNE(uart_t UartNum);
 
 error_t isTC(uart_t UartNum);
+
+error_t isLBD(uart_t UartNum);
+
+error_t UART_DMAControl(uart_t UartNum,UART_DMA_Direction_t Direction,UART_DMA_State_t Enable);
+
+error_t UART_GetDRAddress(uart_t UartNum,u32*Address);
+
+
 
 
 #endif /* UART_INT */

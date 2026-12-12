@@ -211,7 +211,7 @@ static error_t UART_InterruptControl(uart_t UartNum,UART_Interrupt_t interrupt,U
     {
         state=OUT_OF_RANGE;
     }
-    else if((interrupt!=UART_RX_INTERRUPT)&&(interrupt!=UART_TX_INTERRUPT)&&(interrupt!=UART_TC_INTERRUPT))
+    else if((interrupt!=UART_RX_INTERRUPT)&&(interrupt!=UART_TX_INTERRUPT)&&(interrupt!=UART_TC_INTERRUPT)&&(interrupt!=UART_BREAK_INTERRUPT))
     {
         state=OUT_OF_RANGE;
     }
@@ -242,6 +242,12 @@ static error_t UART_InterruptControl(uart_t UartNum,UART_Interrupt_t interrupt,U
             case UART_TC_INTERRUPT:
                 UART[UartNum]->CR1.TCIE=(u32)enable;
                 break;
+
+            case UART_BREAK_INTERRUPT:
+                UART[UartNum]->CR2&=~(1UL<<LBDIE);
+
+                UART[UartNum]->CR2|=((u32)enable<<LBDIE);
+            break;
 
             default:
                 state=OUT_OF_RANGE;
@@ -360,7 +366,7 @@ error_t UART_SetCallback(uart_t UartNum,UART_Interrupt_t interrupt,PTF callback)
     {
         state=OUT_OF_RANGE;
     }
-    else if((interrupt!=UART_RX_INTERRUPT)&&(interrupt!=UART_TX_INTERRUPT)&&(interrupt!=UART_TC_INTERRUPT))
+    else if((interrupt!=UART_RX_INTERRUPT)&&(interrupt!=UART_TX_INTERRUPT)&&(interrupt!=UART_TC_INTERRUPT)&&(interrupt!=UART_BREAK_INTERRUPT))
     {
         state=OUT_OF_RANGE;
     }
@@ -423,10 +429,89 @@ error_t isTC(uart_t UartNum)
     return state;
 }
 
+error_t isLBD(uart_t UartNum)
+{
+    error_t state=NO;
+
+    if(GET_BIT(UART[UartNum]->SR,LBD))
+    {
+        state=YES;
+    }
+    else
+    {
+        state=NO;
+    }
+
+    return state;
+}
+
+error_t UART_DMAControl(uart_t UartNum,UART_DMA_Direction_t Direction,UART_DMA_State_t Enable)
+{
+    error_t state=OK;
+
+    if((UartNum!=UART_1)&&(UartNum!=UART_2)&&(UartNum!=UART_6))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else if((Direction!=UART_DMA_TX)&&(Direction!=UART_DMA_RX))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else if((Enable!=UART_DMA_ENABLE)&&(Enable!=UART_DMA_DISABLE))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else
+    {
+        if(Direction==UART_DMA_TX)
+        {
+            UART[UartNum]->CR3&=~(1UL<<DMAT);
+            UART[UartNum]->CR3|=((u32)Enable<<DMAT);
+        }
+        else
+        {
+            UART[UartNum]->CR3&=~(1UL<<DMAR);
+            UART[UartNum]->CR3|=((u32)Enable<<DMAR);
+        }
+    }
+
+    return state;
+}
+
+error_t UART_GetDRAddress(uart_t UartNum,u32*Address)
+{
+    error_t state=OK;
+
+    if((UartNum!=UART_1)&&(UartNum!=UART_2)&&(UartNum!=UART_6))
+    {
+        state=OUT_OF_RANGE;
+    }
+    else if(Address==NULL)
+    {
+        state=NULL_PTR;
+    }
+    else
+    {
+        *Address=(u32)&UART[UartNum]->DR;
+    }
+
+    return state;
+}
+
 
 
 static void UART_InterruptHandler(uart_t UartNum)
 {
+    if((GET_BIT(UART[UartNum]->CR2,LBDIE)==ACTIVE)&&(isLBD(UartNum)==YES))
+    {
+        UART[UartNum]->SR=UART_SR_RC_W0_MASK&~(1UL<<LBD);
+
+        if(UART_Callback[UartNum][UART_BREAK_INTERRUPT]!=NULL)
+        {
+            UART_Callback[UartNum][UART_BREAK_INTERRUPT]();
+        }
+    }
+
     if((UART[UartNum]->CR1.RXNEIE==ACTIVE)&&(isRXNE(UartNum)==YES))
     {
         if(UART_Callback[UartNum][UART_RX_INTERRUPT]!=NULL)
@@ -451,6 +536,8 @@ static void UART_InterruptHandler(uart_t UartNum)
         }
     }
 }
+
+
 
 
 void USART1_IRQHandler(void)

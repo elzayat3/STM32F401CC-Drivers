@@ -84,6 +84,16 @@ typedef struct
 
 #define RXNE 5
 
+#define LBD      8U
+#define LBDIE    6U
+//#define LBDL     5U
+//#define LINEN    14U
+
+#define UART_SR_RC_W0_MASK    0x360UL
+
+#define DMAT    7U
+#define DMAR    6U
+
 
 
 #endif /* UART_PRIVATE */
